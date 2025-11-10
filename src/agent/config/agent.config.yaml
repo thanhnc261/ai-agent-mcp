@@ -1,0 +1,34 @@
+services:
+  - name: odoo
+    base_url: ${ODOO_BASE_URL}
+    token: ${ODOO_TOKEN}
+    manifest_path: "/.well-known/mcp.tools.json"
+    enabled: true
+
+  - name: salesforce
+    base_url: ${SF_BASE_URL}
+    token: ${SF_TOKEN}
+    manifest_path: "/.well-known/mcp.tools.json"
+    enabled: false
+
+runtime:
+  timeout_ms_default: 8000
+  retry:
+    attempts: 3
+    min_wait_ms: 300
+    max_wait_ms: 2500
+    exponential_base: 2.0
+  circuit_breaker:
+    failure_threshold: 5
+    success_threshold: 2
+    reset_seconds: 30
+    half_open_max_calls: 1
+  cache:
+    enabled: true
+    read_ttl_seconds: 15
+    max_size: 1000
+
+feature_flags:
+  enable_hot_reload: true
+  enable_metrics: true
+  enable_tracing: false

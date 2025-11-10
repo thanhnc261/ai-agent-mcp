@@ -1,0 +1,45 @@
+version: '3.9'
+
+services:
+  agent:
+    build:
+      context: .
+      dockerfile: ops/docker/Dockerfile
+    env_file:
+      - .env
+    environment:
+      - LOG_LEVEL=INFO
+      - LOG_FORMAT=console
+    volumes:
+      # Mount source code for development
+      - ./src:/app/src:ro
+      # Mount config
+      - ./src/agent/config:/app/src/agent/config:ro
+    command: check-health
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import sys; sys.exit(0)"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+
+  # Development service with shell access
+  agent-dev:
+    build:
+      context: .
+      dockerfile: ops/docker/Dockerfile
+    env_file:
+      - .env
+    environment:
+      - LOG_LEVEL=DEBUG
+      - LOG_FORMAT=console
+    volumes:
+      - ./src:/app/src
+      - ./tests:/app/tests
+      - ./.venv:/app/.venv
+    entrypoint: /bin/bash
+    stdin_open: true
+    tty: true
+    profiles:
+      - dev

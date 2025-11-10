@@ -1,0 +1,151 @@
+[project]
+name = "ai-agent-mcp"
+version = "0.1.0"
+description = "Production-ready AI Agent with MCP Integration"
+authors = [
+    { name = "Thanh Nguyen", email = "thanhnc261@gmail.com" }
+]
+readme = "README.md"
+requires-python = ">=3.11"
+license = {text = "MIT"}
+
+dependencies = [
+    "anthropic>=0.40.0",
+    "httpx[http2]>=0.27.0",
+    "pydantic>=2.10.0",
+    "pydantic-settings>=2.7.0",
+    "jsonschema>=4.23.0",
+    "tenacity>=9.0.0",
+    "aiolimiter>=1.2.0",
+    "pyyaml>=6.0.2",
+    "structlog>=25.0.0",
+    "python-dotenv>=1.0.1",
+    "typer>=0.15.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3.0",
+    "pytest-asyncio>=0.25.0",
+    "pytest-cov>=6.0.0",
+    "respx>=0.22.0",
+    "mypy>=1.13.0",
+    "ruff>=0.14.0",
+    "pre-commit>=4.0.0",
+    "types-pyyaml",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/agent"]
+
+[tool.uv]
+dev-dependencies = [
+    "pytest>=8.3.0",
+    "pytest-asyncio>=0.25.0",
+    "pytest-cov>=6.0.0",
+    "respx>=0.22.0",
+    "mypy>=1.13.0",
+    "ruff>=0.14.0",
+    "pre-commit>=4.0.0",
+    "types-pyyaml",
+    "types-jsonschema>=4.25.1.20251009",
+]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+addopts = [
+    "-v",
+    "--strict-markers",
+    "--tb=short",
+]
+markers = [
+    "unit: Unit tests",
+    "integration: Integration tests",
+    "slow: Slow tests",
+]
+
+[tool.coverage.run]
+source = ["src"]
+omit = ["*/tests/*", "*/__pycache__/*"]
+
+[tool.coverage.report]
+exclude_lines = [
+    "pragma: no cover",
+    "def __repr__",
+    "raise AssertionError",
+    "raise NotImplementedError",
+    "if __name__ == .__main__.:",
+    "if TYPE_CHECKING:",
+]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = true
+disallow_any_generics = false
+exclude = ["tests/"]
+
+[[tool.mypy.overrides]]
+module = "tenacity.*"
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = "aiolimiter.*"
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = "respx.*"
+ignore_missing_imports = true
+
+[tool.ruff]
+line-length = 88
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = [
+    "E",   # pycodestyle errors
+    "F",   # pyflakes
+    "I",   # isort
+    "N",   # pep8-naming
+    "UP",  # pyupgrade
+    "B",   # flake8-bugbear
+    "A",   # flake8-builtins
+    "C4",  # flake8-comprehensions
+    "DTZ", # flake8-datetimez
+    "EM",  # flake8-errmsg
+    "ISC", # flake8-implicit-str-concat
+    "PIE", # flake8-pie
+    "RSE", # flake8-raise
+    "RET", # flake8-return
+    "SIM", # flake8-simplify
+    "ARG", # flake8-unused-arguments
+    "PL",  # pylint
+    "TRY", # tryceratops
+    "RUF", # ruff-specific rules
+]
+ignore = [
+    "E501",   # line too long (handled by formatter)
+    "TRY003", # long messages in exceptions
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**/*.py" = ["PLR2004", "S101", "ARG001"]
+"src/agent/tool_adapter/schemas.py" = ["EM101", "EM102", "DTZ003", "PLC0415"]
+"src/agent/config/settings.py" = ["EM101", "EM102", "PLR2004", "PLW0603", "RET504"]
+"src/agent/tool_adapter/caller.py" = ["EM102", "PLR0913", "TRY300", "TRY400", "PLR2004"]
+"src/agent/tool_adapter/errors.py" = ["A001"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
